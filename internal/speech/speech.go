@@ -10,6 +10,7 @@ import (
 	"io"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"time"
 )
 
@@ -203,5 +204,17 @@ func (r *Recognizer) decode(seg *cSpeechSegment) string {
 		return ""
 	}
 	defer sherpa.destroyResult(res)
-	return goString(res.text)
+	return spokenText(goString(res.text))
+}
+
+// spokenText is what Qwen3-ASR heard, without the header it writes before
+// it: "language Chinese<asr_text>". sherpa-onnx drops the header, but not
+// always.
+func spokenText(s string) string {
+	if rest, ok := strings.CutPrefix(strings.TrimSpace(s), "language "); ok {
+		if _, text, ok := strings.Cut(rest, "<asr_text>"); ok {
+			s = text
+		}
+	}
+	return strings.TrimSpace(s)
 }
