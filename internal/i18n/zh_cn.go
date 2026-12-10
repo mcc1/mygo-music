@@ -21,6 +21,8 @@ var zhCN = map[string]string{
 	"Waiting for Whisper to transcribe": "等待 Whisper 开始识别",
 	"Whisper transcription failed":      "Whisper 识别失败",
 	"Whisper used %s":                   "Whisper 使用了 %s",
+	"Preparing audio for Whisper":       "正在准备 Whisper 识别用的音频",
+	"Whisper is transcribing with %s":   "Whisper 正在使用 %s 识别",
 	"Show the audio format, playback route and download status in the player": "在播放器显示音频格式、播放路径和下载状态",
 	"Waiting for stream details":   "正在等待串流信息",
 	"Container %s":                 "封装 %s",

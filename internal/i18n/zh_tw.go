@@ -21,6 +21,8 @@ var zhTW = map[string]string{
 	"Waiting for Whisper to transcribe": "等待 Whisper 開始辨識",
 	"Whisper transcription failed":      "Whisper 辨識失敗",
 	"Whisper used %s":                   "Whisper 使用了 %s",
+	"Preparing audio for Whisper":       "正在準備 Whisper 辨識用的音訊",
+	"Whisper is transcribing with %s":   "Whisper 正在使用 %s 辨識",
 	"Show the audio format, playback route and download status in the player": "在播放器顯示音訊格式、播放路徑和下載狀態",
 	"Waiting for stream details":   "正在等候串流資訊",
 	"Container %s":                 "封裝 %s",

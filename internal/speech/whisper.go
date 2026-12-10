@@ -111,6 +111,9 @@ func unpackWhisper(path, dir string) error {
 }
 
 type Whisper struct {
+	// OnChunkStart runs after the transcription process starts, with the attempted backend.
+	OnChunkStart func(backend string)
+
 	language    string
 	dir         string
 	backends    []string
@@ -289,7 +292,13 @@ func (w *Whisper) runChunk(ctx context.Context, input, output string, start, sto
 	var diagnostics bytes.Buffer
 	cmd.Stderr = &diagnostics
 	hideWhisperConsole(cmd)
-	if err := cmd.Run(); err != nil {
+	if err := cmd.Start(); err != nil {
+		return fmt.Errorf("Whisper: %w", err)
+	}
+	if w.OnChunkStart != nil {
+		w.OnChunkStart(backend)
+	}
+	if err := cmd.Wait(); err != nil {
 		if ctx.Err() != nil {
 			err = ctx.Err()
 		}

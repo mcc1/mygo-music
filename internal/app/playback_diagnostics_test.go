@@ -104,3 +104,22 @@ func TestPlaybackDetailsDoNotRenderRawPluginData(t *testing.T) {
 		t.Fatalf("unexpected diagnostic text %q", got)
 	}
 }
+
+// Debug distinguishes an active Whisper request from an idle recognizer
+// before the first chunk returns any results.
+func TestWhisperDebugShowsPreparingBeforeFirstChunk(t *testing.T) {
+	if !speech.WhisperAvailable() {
+		t.Skip("Whisper is not bundled for this platform")
+	}
+	a := newTestApp()
+	a.settingsPage = "debug"
+	a.pl.Cue([]music.Track{song("7", "Test song")})
+	a.captions.requested = a.pl.Current()
+	a.captions.work = &captionWork{program: a.captionProgram(a.pl.Current())}
+
+	view := ui.NewTester(a.settingsView, 760, 1000)
+	view.Frame()
+	if !view.HasText(T("Preparing audio for Whisper")) {
+		t.Fatalf("Debug did not show pending Whisper work: %v", view.Texts())
+	}
+}
