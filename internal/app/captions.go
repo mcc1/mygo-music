@@ -94,10 +94,11 @@ type span [2]time.Duration
 // captionWork is a transcription running from from up to until, 0 for the
 // episode's end, written down as far as at.
 type captionWork struct {
-	program     string
-	from, until time.Duration
-	at          time.Duration
-	cancel      context.CancelFunc
+	program        string
+	from, until    time.Duration
+	at             time.Duration
+	runningBackend string
+	cancel         context.CancelFunc
 }
 
 // modelDir is where the model and the libraries that run it download to.
@@ -343,6 +344,7 @@ func (a *app) syncCaptions() {
 		a.pauseCaptions()
 		a.saveTranscript()
 		cs.program, cs.failed, cs.tr, cs.lines, cs.saved = program, "", nil, nil, 0
+		cs.whisperUsed, cs.whisperError = "", false
 		if program != "" && (manual || a.captionsShown()) {
 			a.loadTranscript(program)
 		}
@@ -381,7 +383,7 @@ func (a *app) syncCaptions() {
 		return
 	}
 	if err := a.transcribe(program, from, until); err != nil && manual {
-		cs.failed = program
+		cs.failed, cs.whisperError = program, true
 	}
 }
 
@@ -438,6 +440,9 @@ func (a *app) transcribe(program string, from, until time.Duration) error {
 	}
 	w := &captionWork{program: program, from: from, until: until, at: from, cancel: cancel}
 	a.captions.work = w
+	if model == speech.WhisperModelName {
+		a.captions.whisperError = false
+	}
 	go func() {
 		defer src.Close()
 		recognizer.Lock()
@@ -470,6 +475,16 @@ func (a *app) transcribe(program string, from, until time.Duration) error {
 			recognizer.language = language
 		}
 		if err == nil {
+			if whisper, ok := recognizer.t.(*speech.Whisper); ok {
+				whisper.OnChunkStart = func(backend string) {
+					a.post(func() {
+						if a.captions.work == w {
+							w.runningBackend = backend
+						}
+					})
+				}
+				defer func() { whisper.OnChunkStart = nil }()
+			}
 			err = recognizer.t.Transcribe(ctx, src, from, until,
 				func(s speech.Segment) { a.post(func() { a.captionSaid(w, s) }) },
 				func(at time.Duration) {
@@ -479,6 +494,7 @@ func (a *app) transcribe(program string, from, until time.Duration) error {
 					}
 					a.post(func() {
 						if a.captions.work == w && used != "" {
+							w.runningBackend = ""
 							a.captions.whisperUsed, a.captions.whisperError = used, false
 						}
 						a.captionHeard(w, at)

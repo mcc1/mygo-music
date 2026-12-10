@@ -43,7 +43,7 @@ func (a *app) debugSettings(c *ui.Context, row settingsRow, block settingsBlock)
 		if i, changed := choice(c, "whisper-backend", label, labels, slices.Index(keys, a.settings.WhisperBackend)); changed {
 			a.settings.WhisperBackend = keys[i]
 			a.captions.whisperUsed, a.captions.whisperError = "", false
-			if a.captionModel() == speech.WhisperModelName {
+			if a.transcriptModel() == speech.WhisperModelName {
 				a.stopCaptions()
 				a.captions.failed = ""
 				a.syncCaptions()
@@ -54,6 +54,12 @@ func (a *app) debugSettings(c *ui.Context, row settingsRow, block settingsBlock)
 	status := T("Waiting for Whisper to transcribe")
 	if a.captions.whisperError {
 		status = T("Whisper transcription failed")
+	} else if w := a.captions.work; w != nil && a.transcriptModel() == speech.WhisperModelName {
+		if w.runningBackend == "" {
+			status = T("Preparing audio for Whisper")
+		} else {
+			status = Tf("Whisper is transcribing with %s", strings.ToUpper(w.runningBackend))
+		}
 	} else if used := a.captions.whisperUsed; used != "" {
 		status = Tf("Whisper used %s", strings.ToUpper(used))
 	}
