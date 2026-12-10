@@ -63,8 +63,29 @@ func (m Model) files() []modelFile {
 	return append([]modelFile{
 		{"conv_frontend.onnx", 48080441, "fa894a4ba53da6a4238f2a6ca0b09362e505d39cecbd646051b033e2e8d7e2fb", "model_1.7B/conv_frontend.onnx"},
 		{"encoder.int8.onnx", 314222162, "436fbd910a0c8914851e5ac1354e807be9f283d08a5da728adaa609731c41469", "model_1.7B/encoder.int8.onnx"},
-		{"decoder.int8.onnx", 2037458645, "c43c853fa6e97d08365cb8a5502b360b595cd43c00dc60e4d8ca7cc18cad460b", "model_1.7B/decoder.int8.onnx"},
+		// The decoder is re-quantized (weight-only 8-bit, its weights in the
+		// .data file beside it): ModelScope's int8 decoder quantizes
+		// activations per tensor, and on a few percent of short utterances
+		// it stops transcribing and chats, loops or says nothing. Only
+		// largeModelSources has it, so it has no ModelScope path.
+		{"decoder.int8.onnx", 894226, "3fe2fa1e02234e073802f1518dcdee52f7de71da5760aec1bedba0871b5ab385", ""},
+		{"decoder.q8a4g4.onnx.data", 1939988480, "67cc4a922100d65b77e87f0a41bf28b579cd2aa1a633625eeaa7b15c8c66ef6f", ""},
 	}, modelFiles[3:]...)
+}
+
+// Where the 1.7B model downloads from: the Hugging Face repository with
+// its re-quantized decoder, which has every file of it, then ModelScope
+// for the files that are the same there. Tests replace them.
+var largeModelSources = []func(f modelFile) string{
+	func(f modelFile) string {
+		return "https://huggingface.co/mccma/sherpa-onnx-qwen3-asr-1.7B-q8-2026-12-10/resolve/f3a7b44c355ddfa4c2ecdd571e16a2bd7c127b24/" + f.path
+	},
+	func(f modelFile) string {
+		if f.from == "" {
+			return ""
+		}
+		return "https://www.modelscope.cn/models/zengshuishui/Qwen3-ASR-onnx/resolve/master/" + f.from
+	},
 }
 
 // Where the model downloads from: ModelScope first, which listeners in
@@ -193,13 +214,17 @@ func (m Model) Download(ctx context.Context, root string, progress func(done, to
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			return err
 		}
-		var err error
+		err := errNoSource
 		sources := modelSources
 		if m == LargeModelName {
-			sources = sources[:1]
+			sources = largeModelSources
 		}
 		for _, src := range sources {
-			err = fetch(ctx, src(f), path, f, func(n int64) { progress(before+n, total) })
+			url := src(f)
+			if url == "" {
+				continue
+			}
+			err = fetch(ctx, url, path, f, func(n int64) { progress(before+n, total) })
 			if err == nil || ctx.Err() != nil {
 				break
 			}
@@ -212,6 +237,9 @@ func (m Model) Download(ctx context.Context, root string, progress func(done, to
 	}
 	return nil
 }
+
+// errNoSource says no source has a file of the model.
+var errNoSource = errors.New("speech: no source has the file")
 
 // errDigest says a file came in other than the model's.
 var errDigest = errors.New("speech: the download does not match the model")

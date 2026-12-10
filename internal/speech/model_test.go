@@ -112,6 +112,32 @@ func TestDownloadChecksDigest(t *testing.T) {
 	}
 }
 
+// A source without a file (the 1.7B's re-quantized decoder is not on
+// ModelScope) is passed over for the next; with none left, the download
+// fails rather than counting the missing file as in.
+func TestDownloadSkipsSourceWithoutFile(t *testing.T) {
+	files := map[string][]byte{"model.onnx": []byte("model"), "tokenizer/vocab.json": []byte("{}")}
+	libURL := serve(t, func(w http.ResponseWriter, r *http.Request) { w.Write(gzipped(lib)) })(modelFile{from: "lib.gz"})
+	none := func(modelFile) string { return "" }
+	withModel(t, files, libURL, none)
+	dir := t.TempDir()
+	if err := Download(context.Background(), dir, func(int64, int64) {}); !errors.Is(err, errNoSource) {
+		t.Fatalf("err = %v", err)
+	}
+	if Installed(dir) {
+		t.Fatal("installed without the model")
+	}
+	modelSources = append(modelSources, serve(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Write(files[strings.TrimPrefix(r.URL.Path, "/repo/")])
+	}))
+	if err := Download(context.Background(), dir, func(int64, int64) {}); err != nil {
+		t.Fatal(err)
+	}
+	if !Installed(dir) {
+		t.Error("not installed")
+	}
+}
+
 // A library changed after it downloaded, as by whatever else could write
 // there, does not load into the app.
 func TestChangedLibraryRefused(t *testing.T) {
