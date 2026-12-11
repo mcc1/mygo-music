@@ -27,11 +27,21 @@ type modelFile struct {
 	from string
 }
 
-// The model: Qwen3-ASR-0.6B, quantized to int8, as sherpa-onnx packs it.
-var modelFiles = []modelFile{
+// The model: Qwen3-ASR-0.6B as sherpa-onnx packs it, its encoder in int8
+// and its decoder re-quantized weight-only (8-bit, the weights in the
+// .data file beside it): the int8 decoder ModelScope and k2-fsa have
+// quantizes activations per tensor, which costs Taiwan-accented speech a
+// third more errors. Only the Hugging Face repository in modelSources
+// has the decoder, so it has no ModelScope path.
+var modelFiles = append([]modelFile{
 	{"conv_frontend.onnx", 44148281, "d22dc4423e0940e49884e903d2ea2f7e5567c14fc1aed97e4e26d6b8f208ef9e", "model_0.6B/conv_frontend.onnx"},
 	{"encoder.int8.onnx", 182491662, "60748d3e6744a57c9c91e1b17424a6c2990567e8adceb0783940c03ed98fa9d9", "model_0.6B/encoder.int8.onnx"},
-	{"decoder.int8.onnx", 755914231, "4f6885be5959ae26af3089d38ee7972c5fafbeeb1cf8d5e76eab6d8b61ca5771", "model_0.6B/decoder.int8.onnx"},
+	{"decoder.int8.onnx", 893803, "05b74e04457ca5147745a277c3fa5c94fe49c73e8b023fb8c877584cfebf738a", ""},
+	{"decoder.q8a4g4.onnx.data", 697495552, "d6f221d906b2eb47d775777c5c2007d1c47062e0dd032618b257fcb15fdca847", ""},
+}, tokenizerFiles...)
+
+// The tokenizer, the same for either size of the model.
+var tokenizerFiles = []modelFile{
 	{"tokenizer/merges.txt", 1671853, "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5", "tokenizer/merges.txt"},
 	{"tokenizer/tokenizer_config.json", 12487, "4942d005604266809309cabc9f4e9cb89ce855d59b14681fdc0e1cc62ea26c4c", "tokenizer/tokenizer_config.json"},
 	{"tokenizer/vocab.json", 2776833, "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910", "tokenizer/vocab.json"},
@@ -63,14 +73,13 @@ func (m Model) files() []modelFile {
 	return append([]modelFile{
 		{"conv_frontend.onnx", 48080441, "fa894a4ba53da6a4238f2a6ca0b09362e505d39cecbd646051b033e2e8d7e2fb", "model_1.7B/conv_frontend.onnx"},
 		{"encoder.int8.onnx", 314222162, "436fbd910a0c8914851e5ac1354e807be9f283d08a5da728adaa609731c41469", "model_1.7B/encoder.int8.onnx"},
-		// The decoder is re-quantized (weight-only 8-bit, its weights in the
-		// .data file beside it): ModelScope's int8 decoder quantizes
-		// activations per tensor, and on a few percent of short utterances
-		// it stops transcribing and chats, loops or says nothing. Only
-		// largeModelSources has it, so it has no ModelScope path.
+		// The decoder is re-quantized, as the 0.6B's is: with ModelScope's
+		// int8 decoder the 1.7B, on a few percent of short utterances,
+		// stops transcribing and chats, loops or says nothing. Only
+		// largeModelSources has it.
 		{"decoder.int8.onnx", 894226, "3fe2fa1e02234e073802f1518dcdee52f7de71da5760aec1bedba0871b5ab385", ""},
 		{"decoder.q8a4g4.onnx.data", 1939988480, "67cc4a922100d65b77e87f0a41bf28b579cd2aa1a633625eeaa7b15c8c66ef6f", ""},
-	}, modelFiles[3:]...)
+	}, tokenizerFiles...)
 }
 
 // Where the 1.7B model downloads from: the Hugging Face repository with
@@ -89,12 +98,23 @@ var largeModelSources = []func(f modelFile) string{
 }
 
 // Where the model downloads from: ModelScope first, which listeners in
-// China reach, then Hugging Face. Tests replace them.
+// China reach, for the files that are the same there, then the Hugging
+// Face repository with the re-quantized decoder, which has every file,
+// then k2-fsa's for the files that are the same there. Tests replace them.
 var modelSources = []func(f modelFile) string{
 	func(f modelFile) string {
+		if f.from == "" {
+			return ""
+		}
 		return "https://www.modelscope.cn/models/zengshuishui/Qwen3-ASR-onnx/resolve/master/" + f.from
 	},
 	func(f modelFile) string {
+		return "https://huggingface.co/mccma/sherpa-onnx-qwen3-asr-0.6B-q8-2026-12-11/resolve/b1f0cd6f992d8ab43abac98980b0dcee7992e9a1/" + f.path
+	},
+	func(f modelFile) string {
+		if f.from == "" {
+			return ""
+		}
 		return "https://huggingface.co/csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/resolve/68818b2313fe77bd06f6a7c5068ff3ef59d02b8a/" + f.path
 	},
 }
