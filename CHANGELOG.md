@@ -2,6 +2,14 @@
 
 All notable changes to MyGo Music are written down here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.28] - 2026-12-11
+
+### Fork 變更
+
+- Podcast 字幕的 Qwen3-ASR 0.6B 和 1.7B 改用重新量化的 decoder, 從 `mccma` 的 Hugging Face 下載. 0.6B 的台灣華語錯字率從 7.0% 降到 5.3%, 1.7B 不再在對話中重複輸出, 輸出空白或答非所問 (對話錯字率從 16.3% 降到 3.6%). 已下載的舊模型會自動換新.
+- 修正 Qwen3-ASR 字幕偶爾以 `language Chinese<asr_text>` 開頭.
+- 除錯頁會顯示 Whisper 正在準備音訊, 或正在用哪個後端辨識.
+
 ## [0.1.27] - 2026-11-25
 
 ### Preview
