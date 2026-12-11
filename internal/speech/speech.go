@@ -144,6 +144,7 @@ func (r *Recognizer) Transcribe(ctx context.Context, src Source, from, until tim
 			text := r.decode(seg)
 			sherpa.destroySeg(seg)
 			sherpa.vadPop(r.vad)
+			releaseMemory()
 			s := Segment{Start: at(start), End: at(start + n), Text: text}
 			done = s.End
 			if s.Text != "" {
