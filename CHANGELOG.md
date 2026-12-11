@@ -2,6 +2,12 @@
 
 All notable changes to MyGo Music are written down here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.29] - 2026-12-12
+
+### Fork 變更
+
+- 修正 Linux 上用 Qwen3-ASR 產生 Podcast 字幕時記憶體持續上升. 1.7B 連續轉一小時, 記憶體會多出約 1.5 GB, 現在會維持在約 4 GB.
+
 ## [0.1.28] - 2026-12-11
 
 ### Fork 變更
