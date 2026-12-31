@@ -297,6 +297,14 @@ func (d *download) release() {
 	d.file, d.data, d.n, d.part = nil, nil, 0, ""
 }
 
+// failed reports whether the song stopped coming in before all of it was,
+// other than by being closed.
+func (d *download) failed() bool {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.done && d.err != nil && !errors.Is(d.err, context.Canceled)
+}
+
 // Progress returns the share of the song downloaded so far.
 func (d *download) Progress() float64 {
 	d.mu.Lock()

@@ -382,6 +382,7 @@ var zhCN = map[string]string{
 	"This episode has no description":                                 "这期节目没有简介",
 	"This page is gone":                                               "这个页面已不存在",
 	"This song isn't available":                                       "这首歌无法播放",
+	"This song stopped coming in. Play it to try again from here.":    "这首歌下载中断。按播放可从这里重试。",
 	"This station can't play right now. Try again later.":             "电台暂时无法播放，请稍后再试",
 	"Tilt":                        "倾诉",
 	"Top Comment":                 "热评",

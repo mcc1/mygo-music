@@ -165,7 +165,33 @@ func (p *Player) announce(t *music.Track, artwork []byte) {
 	})
 }
 
+// endSlack is how near its end a song whose last bytes didn't come in still
+// counts as played through.
+const endSlack = 2 * time.Second
+
+// cutShort stops where the song is if it ended only because its bytes stopped
+// coming in, as from a server that turned the rest down, and reports whether it
+// did. Playing again loads it anew, to go on from there.
+func (p *Player) cutShort() bool {
+	if p.stream == nil {
+		return false
+	}
+	dl, _ := p.stream.source()
+	at, length := p.Position(), p.Duration()
+	if !dl.failed() || length > 0 && at >= length-endSlack {
+		return false
+	}
+	p.stop()
+	p.playing, p.pending = false, at
+	p.err = i18n.T("This song stopped coming in. Play it to try again from here.")
+	p.sync()
+	return true
+}
+
 func (p *Player) ended() {
+	if p.cutShort() {
+		return
+	}
 	if p.repeat == RepeatOne {
 		p.out.Seek(0)
 		p.out.Play()

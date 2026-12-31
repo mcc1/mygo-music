@@ -382,6 +382,7 @@ var zhTW = map[string]string{
 	"This episode has no description":                                 "這期節目沒有簡介",
 	"This page is gone":                                               "這個頁面已不存在",
 	"This song isn't available":                                       "這首歌無法播放",
+	"This song stopped coming in. Play it to try again from here.":    "這首歌下載中斷。按播放可從這裡重試。",
 	"This station can't play right now. Try again later.":             "電台暫時無法播放, 請稍後再試",
 	"Tilt":                        "傾訴",
 	"Top Comment":                 "熱評",
