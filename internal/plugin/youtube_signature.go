@@ -121,9 +121,11 @@ func solveYouTubeChallenges(ctx context.Context, script string, requests []youtu
 	}
 	var program bytes.Buffer
 	program.Write(youtubeSolverLib)
-	program.WriteString("\nObject.assign(globalThis, lib);\n")
+	// The core asks for the parsers bundled in the library as it would for
+	// packages, which don't exist here.
+	program.WriteString("\nconst require = (name) => (lib?.lib ?? lib)[name];\n")
 	program.Write(youtubeSolverCore)
-	program.WriteString("\nconsole.log(JSON.stringify(jsc(")
+	program.WriteString("\nconsole.log(JSON.stringify(jsc.default(")
 	program.Write(input)
 	program.WriteString(")));\n")
 	cmd := exec.CommandContext(ctx, deno, "run", "--ext=js", "--no-code-cache", "--no-prompt", "--no-remote",

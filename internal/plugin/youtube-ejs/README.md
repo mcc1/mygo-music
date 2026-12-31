@@ -1,7 +1,7 @@
 # YouTube signature solver
 
-These files are the unmodified EJS 0.8.0 release assets from
-[yt-dlp/ejs](https://github.com/yt-dlp/ejs/releases/tag/0.8.0). The
+These files are the unmodified EJS 0.9.0 release assets from
+[yt-dlp/ejs](https://github.com/yt-dlp/ejs/releases/tag/0.9.0). The
 asset headers contain the licenses for the solver and bundled dependencies.
 MyGo tests their SHA3-512 digests against the hashes published by
 [yt-dlp](https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/extractor/youtube/jsc/_builtin/vendor/_info.py).
