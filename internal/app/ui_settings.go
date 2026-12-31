@@ -29,6 +29,13 @@ func (a *app) openSettings() {
 		return
 	}
 	a.measureCache()
+	// The settings' own background covers the material. On Windows a window
+	// with one draws through the compositor; without, NVIDIA's overlay takes
+	// the app for a game and filters its colors (package wholeframes).
+	var material mygo.Vibrancy
+	if runtime.GOOS == "windows" {
+		material = mygo.VibrancySidebar
+	}
 	a.settingsWin = mygo.NewWindow(mygo.WindowOptions{
 		Title:     T("Settings"),
 		Width:     780,
@@ -46,6 +53,7 @@ func (a *app) openSettings() {
 		// The app's menu has nothing for this window: on Linux and
 		// Windows it stays out of sight until Alt shows it.
 		AutoHideMenuBar: true,
+		Vibrancy:        material,
 		BackgroundColor: "light-dark(#f4f4f6, #1c1c1f)",
 		Content:         ui.View(a.settingsView),
 	})
