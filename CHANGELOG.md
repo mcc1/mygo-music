@@ -2,6 +2,13 @@
 
 All notable changes to MyGo Music are written down here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.30] - 2027-01-01
+
+### Fork 變更
+
+- 修正歌曲下載中斷時直接跳到下一首. 現在會停在中斷的位置並顯示原因, 按播放可從那裡重試.
+- YouTube Music 的長音樂有時只抓得到開頭約一分鐘. 這項修正在外掛 `mcc1/mygo-music-youtube-music`, 需另外更新外掛, 並允許它連線到 `*.googlevideo.com`.
+
 ## [0.1.29] - 2026-12-12
 
 ### Fork 變更
