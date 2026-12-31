@@ -2,6 +2,13 @@
 
 All notable changes to MyGo Music are written down here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.33] - 2027-01-01
+
+### Fork 變更
+
+- 修正用登入帳號抓 YouTube 歌曲時一律失敗, 包括 Premium 歌曲和需要登入的 Podcast. 內建的簽章解題工具更新到 EJS 0.9.0, 跟上 YouTube 現在的播放器. 這條路需要電腦上裝有 Deno.
+- YouTube 開始要求未登入的連線確認不是機器人, 一般歌曲因此也抓不到. 外掛 `mcc1/mygo-music-youtube-music` 更新後, 被擋下的歌會改用你登入的帳號抓, 需另外更新外掛. YouTube 可能會限制它認為是程式在使用的帳號; 不想用帳號抓歌, 請登出.
+
 ## [0.1.32] - 2027-01-01
 
 ### Fork 變更
