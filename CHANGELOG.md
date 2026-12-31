@@ -2,6 +2,12 @@
 
 All notable changes to MyGo Music are written down here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.32] - 2027-01-01
+
+### Fork 變更
+
+- 修正 Windows 上打開設定後, 視窗慢慢變成粉紅, 黃或青色. NVIDIA Overlay 會把 MyGo 當成遊戲並套上 RTX Dynamic Vibrance, 沒重畫的地方因此一再加深. 現在它不會再套上; 萬一還是套上, 顏色也不會一直變.
+
 ## [0.1.31] - 2027-01-01
 
 ### Fork 變更
